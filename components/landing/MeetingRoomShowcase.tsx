@@ -11,7 +11,12 @@ import {
   ShieldCheck,
   AlertTriangle,
 } from "lucide-react";
-import { BASE_MEETING_PRICE, EXTRA_HOUR_PRICE, formatIDR } from "@/lib/utils";
+import {
+  BASE_MEETING_PRICE,
+  BOOKING_DP_AMOUNT,
+  EXTRA_HOUR_PRICE,
+  formatIDR,
+} from "@/lib/utils";
 
 const REVEAL_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -46,7 +51,7 @@ export function MeetingRoomShowcase() {
                   Kapasitas 10 Orang
                 </span>
                 <span className="rounded-full bg-[#1E6B43]/95 px-3 py-1 text-xs font-semibold text-white backdrop-blur-xs">
-                  Gratis Biaya Sewa
+                  DP {formatIDR(BOOKING_DP_AMOUNT)}
                 </span>
               </div>
             </div>
@@ -72,8 +77,8 @@ export function MeetingRoomShowcase() {
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#58675E] sm:text-[15px]">
               Ruang rapat privat nyaman dan tenang untuk meeting tim, presentasi
-              klien, maupun diskusi komunitas. Booking slot secara online tanpa
-              pembayaran di muka.
+              klien, maupun diskusi komunitas. Pilih jadwal dan konfirmasi
+              booking langsung ke WhatsApp Admin.
             </p>
 
             {/* Concise Facility Chips */}
@@ -92,16 +97,16 @@ export function MeetingRoomShowcase() {
               </div>
             </div>
 
-            {/* Minimal Order Notice */}
+            {/* DP & Minimal Order Notice */}
             <div className="mt-5 rounded-2xl border border-amber-300/70 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-950">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                 <p>
-                  <strong>Ketentuan Minimal Order:</strong> Booking ruang
-                  gratis tanpa bayar di awal, cukup penuhi minimal order mulai{" "}
+                  <strong>Ketentuan DP &amp; Minimal Order:</strong> Booking
+                  memerlukan <strong>DP {formatIDR(BOOKING_DP_AMOUNT)}</strong>{" "}
+                  (konfirmasi via WhatsApp Admin) serta minimal order mulai{" "}
                   <strong>{formatIDR(BASE_MEETING_PRICE)} / 3 jam</strong> (+
-                  {formatIDR(EXTRA_HOUR_PRICE)}/jam tambahan) yang dibayar di
-                  kasir saat datang.
+                  {formatIDR(EXTRA_HOUR_PRICE)}/jam tambahan) di lokasi.
                 </p>
               </div>
             </div>

@@ -29,14 +29,19 @@ export const CLOSING_HOUR = 21;
 export const BASE_MEETING_PRICE = 200000;
 export const BASE_MEETING_HOURS = 3;
 export const EXTRA_HOUR_PRICE = 50000;
+export const BOOKING_DP_AMOUNT = 100000;
 
+const envWhatsApp = process.env.NEXT_PUBLIC_ADMIN_WHATSAPP;
 export const DIRUMA_SOCIALS = {
   instagram:
     "https://www.instagram.com/dirumacoffeeliving?evlk=enMzNm13ZTR2aWpo",
   tiktok:
     "https://vt.tiktok.com/ZS95PCRq8frG4-VVzWI/?poisharing=Diruma-Coffee-Living",
   whatsappNumber:
-    process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || "6281234567890",
+    envWhatsApp && envWhatsApp !== "6281234567890"
+      ? envWhatsApp
+      : "628214340233",
+  whatsappDisplay: "0821-4340-233",
 };
 
 export function formatIDR(amount: number): string {
@@ -130,7 +135,7 @@ export function buildBookingWhatsAppUrl(params: {
   const target = params.targetPhone || DIRUMA_SOCIALS.whatsappNumber;
   const message = [
     `Halo Admin *Diruma Coffee and Living* ☕`,
-    `Saya ingin konfirmasi reservasi *Meeting Room* (tanpa bayar di muka, minimal order dibayar di tempat):`,
+    `Saya ingin konfirmasi booking *Meeting Room* & pembayaran *DP ${formatIDR(BOOKING_DP_AMOUNT)}*:`,
     ``,
     `• *Kode Booking:* ${params.bookingCode}`,
     `• *Nama Lengkap:* ${params.customerName}`,
@@ -138,9 +143,10 @@ export function buildBookingWhatsAppUrl(params: {
     `• *Tanggal:* ${formatDisplayDate(params.bookingDate)} (${params.bookingDate})`,
     `• *Jam:* ${formatHour(params.startHour)} - ${formatHour(params.endHour)} WIB`,
     `• *Durasi:* ${params.durationHours} Jam`,
-    `• *Minimal Order (Bayar di Tempat):* ${formatIDR(params.totalPrice)}`,
+    `• *DP Booking:* ${formatIDR(BOOKING_DP_AMOUNT)}`,
+    `• *Minimal Order:* ${formatIDR(params.totalPrice)}`,
     ``,
-    `Mohon konfirmasinya ya, terima kasih! 🙏`,
+    `Mohon info pembayaran DP Rp 100.000 & konfirmasi jadwalnya ya Admin, terima kasih! 🙏`,
   ].join("\n");
 
   return `https://wa.me/${target}?text=${encodeURIComponent(message)}`;

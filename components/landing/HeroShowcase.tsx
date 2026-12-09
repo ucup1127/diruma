@@ -1,41 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { ChevronLeft, ChevronRight, Music2 } from "lucide-react";
 import { DIRUMA_SOCIALS } from "@/lib/utils";
 
-interface SignatureCoffee {
+interface SignatureDrink {
   id: string;
   name: string;
   subtitle: string;
   shortLabel: string;
+  cardSubLabel: string;
   watermark: string;
   tagline: string;
   subcopy: string;
   description: string;
   price: string;
   image: string;
-  garnish: "beans" | "leaves";
+  garnish: "beans" | "leaves" | "glow";
   bgGradient: string;
   glowColor: string;
   accentHex: string;
   watermarkColor: string;
 }
 
-const SIGNATURE_COFFEES: SignatureCoffee[] = [
+const SIGNATURE_DRINKS: SignatureDrink[] = [
   {
     id: "tetangga",
     name: "Diruma Tetangga",
-    subtitle: "Es Kopi Gula Aren",
+    subtitle: "Kopi Susu Gula Aren",
     shortLabel: "Tetangga",
+    cardSubLabel: "Gula Aren",
     watermark: "Diruma Tetangga",
     tagline: "Seduh Pelan, Saji Dingin",
     subcopy:
       "Racikan biji kopi Nusantara pilihan di atas es kristal. Lembut, seimbang, dan dibuat saat dipesan.",
     description:
-      "Espresso house-blend berpadu susu segar creamy dan gula aren organik Nusantara, lembut dengan sentuhan karamel alami.",
+      "Espresso house-blend berpadu susu segar creamy dan gula aren organik Nusantara dengan sentuhan karamel alami.",
     price: "Rp 26.000",
     image: "/images/diruma-tetangga.png",
     garnish: "beans",
@@ -48,14 +50,15 @@ const SIGNATURE_COFFEES: SignatureCoffee[] = [
   {
     id: "mertua",
     name: "Diruma Mertua",
-    subtitle: "Es Kopi Klepon",
+    subtitle: "Kopi Susu Klepon",
     shortLabel: "Mertua",
-    watermark: "Es Kopi Klepon",
+    cardSubLabel: "Klepon",
+    watermark: "Diruma Mertua",
     tagline: "Aroma Pandan, Rasa Nusantara",
     subcopy:
       "Susu pandan wangi, gula merah karamel, dan taburan kelapa sangrai berpadu espresso segar.",
     description:
-      "Perpaduan unik susu pandan alami, gula aren karamel, double shot espresso, dan krem lembut taburan kelapa panggang.",
+      "Perpaduan unik susu pandan alami, gula aren karamel, double shot espresso, dan krem lembut kelapa panggang.",
     price: "Rp 28.000",
     image: "/images/diruma-mertua.png",
     garnish: "leaves",
@@ -70,13 +73,14 @@ const SIGNATURE_COFFEES: SignatureCoffee[] = [
     name: "Diruma Mantan",
     subtitle: "Kopi Susu Vanilla Hazelnut",
     shortLabel: "Mantan",
-    watermark: "Vanilla Hazelnut",
+    cardSubLabel: "Vanilla Hazelnut",
+    watermark: "Diruma Mantan",
     tagline: "Manis Lembut, Susah Dilupa",
     subcopy:
       "Dua shot espresso house-blend dengan vanilla hangat dan kacang hazelnut panggang di atas es kristal.",
     description:
-      "Kopi susu creamy beraroma vanilla madagaskar dan hazelnut panggang, dimahkotai whipped cream dan remahan kacang renyah.",
-    price: "Rp 29.000",
+      "Kopi susu creamy beraroma vanilla madagaskar dan hazelnut panggang, dimahkotai whipped cream dan remahan kacang.",
+    price: "Rp 28.000",
     image: "/images/diruma-mantan.png",
     garnish: "beans",
     bgGradient:
@@ -84,6 +88,69 @@ const SIGNATURE_COFFEES: SignatureCoffee[] = [
     glowColor: "rgba(224, 178, 124, 0.26)",
     accentHex: "#E8C191",
     watermarkColor: "rgba(255, 240, 224, 0.065)",
+  },
+  {
+    id: "strawberry",
+    name: "Creamy Strawberry",
+    subtitle: "Susu Strawberry dengan Es Krim di Atasnya",
+    shortLabel: "Strawberry",
+    cardSubLabel: "Susu & Es Krim",
+    watermark: "Creamy Strawberry",
+    tagline: "Segar Manis, Lembut Berlapis",
+    subcopy:
+      "Susu strawberry creamy dengan selai buah segar, disempurnakan satu scoop es krim lembut di atasnya.",
+    description:
+      "Perpaduan susu dingin creamy dan saus strawberry manis-asam segar, ditutup scoop es krim strawberry dan buah segar.",
+    price: "Rp 29.000",
+    image: "/images/creamy-strawberry.png",
+    garnish: "glow",
+    bgGradient:
+      "radial-gradient(circle at 50% 48%, #3A131E 0%, #220A11 50%, #110408 100%)",
+    glowColor: "rgba(235, 118, 146, 0.26)",
+    accentHex: "#F5A9BA",
+    watermarkColor: "rgba(255, 218, 228, 0.065)",
+  },
+  {
+    id: "nutty",
+    name: "Creamy Nutty",
+    subtitle: "Susu Selai Kacang",
+    shortLabel: "Nutty",
+    cardSubLabel: "Selai Kacang",
+    watermark: "Creamy Nutty",
+    tagline: "Gurih Kacang, Creamy Pekat",
+    subcopy:
+      "Susu segar lembut berpadu selai kacang panggang gurih-manis dengan taburan kacang renyah.",
+    description:
+      "Racikan susu creamy dan selai kacang panggang pilihan yang kaya rasa, diberi whipped cream dan saus karamel kacang.",
+    price: "Rp 29.000",
+    image: "/images/creamy-nutty.png",
+    garnish: "glow",
+    bgGradient:
+      "radial-gradient(circle at 50% 48%, #342010 0%, #1F1309 50%, #110904 100%)",
+    glowColor: "rgba(226, 168, 98, 0.26)",
+    accentHex: "#EBC18B",
+    watermarkColor: "rgba(255, 236, 210, 0.065)",
+  },
+  {
+    id: "banana",
+    name: "Banana Licious",
+    subtitle: "Jus Pisang dan Susu dengan Ice Cream di Atasnya",
+    shortLabel: "Banana",
+    cardSubLabel: "Pisang & Es Krim",
+    watermark: "Banana Licious",
+    tagline: "Halus Creamy, Penuh Energi",
+    subcopy:
+      "Jus pisang segar berpadu susu dingin lembut dan satu scoop es krim vanilla di atasnya.",
+    description:
+      "Kombinasi pisang matang manis alami yang diblender halus bersama susu segar, dimahkotai ice cream vanilla dan irisan pisang karamel.",
+    price: "Rp 29.000",
+    image: "/images/banana-licious.png",
+    garnish: "glow",
+    bgGradient:
+      "radial-gradient(circle at 50% 48%, #2E2712 0%, #1B170B 50%, #0F0D06 100%)",
+    glowColor: "rgba(235, 206, 122, 0.24)",
+    accentHex: "#EFE0A3",
+    watermarkColor: "rgba(255, 246, 214, 0.065)",
   },
 ];
 
@@ -137,12 +204,27 @@ const SLIDE_EASE = [0.22, 1, 0.36, 1] as const;
 export function HeroShowcase() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
+  const carouselRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const activeDrink = SIGNATURE_COFFEES[activeIndex];
+  const activeDrink = SIGNATURE_DRINKS[activeIndex];
+
+  // Auto-center active card inside the horizontal selector carousel
+  useEffect(() => {
+    const track = carouselRef.current;
+    const card = cardRefs.current[activeIndex];
+    if (!track || !card) return;
+    const targetLeft =
+      card.offsetLeft - track.clientWidth / 2 + card.clientWidth / 2;
+    track.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: "smooth",
+    });
+  }, [activeIndex]);
 
   const selectDrink = (nextIndex: number) => {
     if (nextIndex === activeIndex) return;
-    const total = SIGNATURE_COFFEES.length;
+    const total = SIGNATURE_DRINKS.length;
     const forwardDist = (nextIndex - activeIndex + total) % total;
     const backwardDist = (activeIndex - nextIndex + total) % total;
     setDirection(forwardDist <= backwardDist ? 1 : -1);
@@ -150,7 +232,7 @@ export function HeroShowcase() {
   };
 
   const stepDrink = (step: 1 | -1) => {
-    const total = SIGNATURE_COFFEES.length;
+    const total = SIGNATURE_DRINKS.length;
     setDirection(step);
     setActiveIndex((prev) => (prev + step + total) % total);
   };
@@ -172,13 +254,13 @@ export function HeroShowcase() {
       className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#120A06] pt-16 pb-6 text-[#FAF8F5] sm:pt-20 sm:pb-8 lg:min-h-[760px] lg:pt-24 lg:pb-0"
     >
       {/* 1. Crossfading Theme Gradients */}
-      {SIGNATURE_COFFEES.map((coffee, idx) => (
+      {SIGNATURE_DRINKS.map((drink, idx) => (
         <div
-          key={coffee.id}
+          key={drink.id}
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-opacity duration-700 ease-out"
           style={{
-            background: coffee.bgGradient,
+            background: drink.bgGradient,
             opacity: idx === activeIndex ? 1 : 0,
           }}
         />
@@ -210,9 +292,9 @@ export function HeroShowcase() {
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: direction * -140, opacity: 0 }}
             transition={{ duration: 0.65, ease: SLIDE_EASE }}
-            className="whitespace-nowrap text-center text-[17vw] leading-none font-normal tracking-tight sm:text-[13.5vw] lg:text-[11.5rem] xl:text-[13rem]"
+            className="whitespace-nowrap text-center text-[15vw] leading-none font-bold tracking-tight sm:text-[13vw] lg:text-[11rem] xl:text-[12.5rem]"
             style={{
-              fontFamily: "var(--font-editorial), Georgia, serif",
+              fontFamily: "var(--font-editorial), sans-serif",
               color: activeDrink.watermarkColor,
             }}
           >
@@ -221,7 +303,7 @@ export function HeroShowcase() {
         </AnimatePresence>
       </div>
 
-      {/* 5. Floating Coffee Beans / Pandan Leaves */}
+      {/* 5. Floating Coffee Beans / Pandan Leaves / Soft Ambient Glow Orbs */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
@@ -258,17 +340,26 @@ export function HeroShowcase() {
                 }}
                 className={`absolute ${pos.className}`}
               >
-                <Image
-                  src={
-                    activeDrink.garnish === "leaves"
-                      ? "/images/float-leaf.png"
-                      : "/images/float-bean.png"
-                  }
-                  alt=""
-                  width={271}
-                  height={300}
-                  className="h-auto w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)]"
-                />
+                {activeDrink.garnish === "glow" ? (
+                  <div
+                    className="aspect-square w-full rounded-full blur-md"
+                    style={{
+                      background: `radial-gradient(circle, ${activeDrink.accentHex}55 0%, transparent 72%)`,
+                    }}
+                  />
+                ) : (
+                  <Image
+                    src={
+                      activeDrink.garnish === "leaves"
+                        ? "/images/float-leaf.png"
+                        : "/images/float-bean.png"
+                    }
+                    alt=""
+                    width={271}
+                    height={300}
+                    className="h-auto w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)]"
+                  />
+                )}
               </motion.div>
             ))}
           </motion.div>
@@ -278,7 +369,7 @@ export function HeroShowcase() {
       {/* 6. Main Foreground Editorial Stage */}
       <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-4 sm:px-8 lg:px-12">
         <div className="grid flex-1 grid-cols-1 items-center gap-3 sm:gap-5 lg:grid-cols-12 lg:gap-4">
-          {/* LEFT COLUMN (Top on Android, Left on Desktop): Editorial Headline & Description */}
+          {/* LEFT COLUMN: Creato Display Headline + Smaller Drink Subtitle + Price + Description */}
           <div className="order-1 pt-2 lg:col-span-4 lg:pt-0 lg:pb-12">
             <AnimatePresence mode="wait" custom={direction}>
               <motion.div
@@ -289,7 +380,7 @@ export function HeroShowcase() {
                 exit={{ opacity: 0, x: direction * -28 }}
                 transition={{ duration: 0.42, ease: SLIDE_EASE }}
               >
-                <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[11px] font-medium tracking-wider text-white/75 backdrop-blur-xs">
+                <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[11px] font-medium tracking-wider text-white/80 backdrop-blur-xs">
                   <span
                     className="h-1.5 w-1.5 rounded-full transition-colors duration-500"
                     style={{ backgroundColor: activeDrink.accentHex }}
@@ -298,16 +389,20 @@ export function HeroShowcase() {
                 </div>
 
                 <h1
-                  className="text-[32px] leading-[1.08] font-normal tracking-tight text-[#FAF8F5] sm:text-5xl xl:text-[54px]"
-                  style={{ fontFamily: "var(--font-editorial), Georgia, serif" }}
+                  className="text-[34px] leading-[1.05] font-bold tracking-tight text-[#FAF8F5] sm:text-5xl xl:text-[54px]"
+                  style={{ fontFamily: "var(--font-editorial), sans-serif" }}
                 >
-                  <span className="block">{activeDrink.name}</span>
-                  <span className="mt-0.5 block text-white/90">
-                    &amp; {activeDrink.subtitle}
-                  </span>
+                  {activeDrink.name}
                 </h1>
 
-                <p className="mt-2.5 max-w-sm text-[13px] leading-relaxed text-white/68 sm:mt-4 sm:text-sm">
+                <p
+                  className="mt-1.5 text-base font-medium tracking-normal text-white/80 sm:text-lg"
+                  style={{ fontFamily: "var(--font-editorial), sans-serif" }}
+                >
+                  {activeDrink.subtitle}
+                </p>
+
+                <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-white/65 sm:mt-4 sm:text-sm">
                   {activeDrink.description}
                 </p>
               </motion.div>
@@ -324,13 +419,12 @@ export function HeroShowcase() {
             </div>
           </div>
 
-          {/* CENTER COLUMN (Middle on Android, Center Bottom-Anchored on Desktop): Sliding Cup */}
+          {/* CENTER COLUMN: Interactive Sliding Cup */}
           <div className="order-2 relative flex h-[270px] items-end justify-center sm:h-[360px] lg:col-span-4 lg:h-[560px] lg:self-end xl:h-[600px]">
-            {/* Android / Mobile Left & Right Swipe Controls */}
             <button
               type="button"
               onClick={() => stepDrink(-1)}
-              aria-label="Kopi sebelumnya"
+              aria-label="Minuman sebelumnya"
               className="absolute top-1/2 left-0 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/30 text-white/80 backdrop-blur-xs transition active:scale-90 lg:hidden"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -338,7 +432,7 @@ export function HeroShowcase() {
             <button
               type="button"
               onClick={() => stepDrink(1)}
-              aria-label="Kopi berikutnya"
+              aria-label="Minuman berikutnya"
               className="absolute top-1/2 right-0 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/30 text-white/80 backdrop-blur-xs transition active:scale-90 lg:hidden"
             >
               <ChevronRight className="h-5 w-5" />
@@ -394,7 +488,7 @@ export function HeroShowcase() {
             </div>
           </div>
 
-          {/* RIGHT COLUMN (Bottom on Android right under cup for thumb reach, Right on Desktop) */}
+          {/* RIGHT COLUMN: Tagline + Horizontal Carousel of 6 Drinks + Socials */}
           <div className="order-3 flex flex-col justify-center lg:col-span-4 lg:pb-10 lg:pl-4">
             {/* Desktop Tagline & Subcopy */}
             <div className="hidden lg:block">
@@ -408,9 +502,9 @@ export function HeroShowcase() {
                   transition={{ duration: 0.38, ease: SLIDE_EASE }}
                 >
                   <h2
-                    className="text-2xl italic font-normal tracking-tight text-[#FAF8F5] sm:text-[28px]"
+                    className="text-2xl italic font-medium tracking-tight text-[#FAF8F5] sm:text-[26px]"
                     style={{
-                      fontFamily: "var(--font-editorial), Georgia, serif",
+                      fontFamily: "var(--font-editorial), sans-serif",
                     }}
                   >
                     {activeDrink.tagline}
@@ -422,22 +516,51 @@ export function HeroShowcase() {
               </AnimatePresence>
             </div>
 
-            {/* 3 Interactive Coffee Selector Cards */}
+            {/* Carousel Controls + Counter */}
+            <div className="mx-auto mt-1 flex w-full max-w-[380px] items-center justify-between lg:mx-0 lg:mt-5">
+              <span className="text-[11px] font-medium tracking-wider text-white/55 uppercase">
+                Pilihan Menu ({activeIndex + 1}/{SIGNATURE_DRINKS.length})
+              </span>
+              <div className="hidden items-center gap-1.5 lg:flex">
+                <button
+                  type="button"
+                  onClick={() => stepDrink(-1)}
+                  aria-label="Geser menu ke kiri"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white/75 transition hover:border-white/35 hover:text-white"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepDrink(1)}
+                  aria-label="Geser menu ke kanan"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white/75 transition hover:border-white/35 hover:text-white"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* 6-Drink Horizontal Scrollable Carousel Selector (3 cards visible at a time) */}
             <div
+              ref={carouselRef}
               role="tablist"
-              aria-label="Pilih menu kopi signature Diruma"
-              className="mx-auto grid w-full max-w-sm grid-cols-3 gap-2 sm:gap-3 lg:mx-0 lg:mt-6"
+              aria-label="Pilih menu minuman signature Diruma"
+              className="no-scrollbar mx-auto mt-2.5 flex w-full max-w-[380px] snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth pb-1 lg:mx-0"
             >
-              {SIGNATURE_COFFEES.map((coffee, idx) => {
+              {SIGNATURE_DRINKS.map((drink, idx) => {
                 const isActive = idx === activeIndex;
                 return (
                   <button
-                    key={coffee.id}
+                    key={drink.id}
+                    ref={(el) => {
+                      cardRefs.current[idx] = el;
+                    }}
                     type="button"
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => selectDrink(idx)}
-                    className={`group relative flex min-h-[96px] flex-col items-center justify-between overflow-hidden rounded-2xl border px-1.5 pt-2 pb-2 text-center transition-colors active:scale-[0.97] sm:min-h-[118px] sm:px-2 sm:pt-2.5 ${
+                    className={`group relative flex min-h-[110px] w-[31%] min-w-[104px] shrink-0 snap-center flex-col items-center justify-between overflow-hidden rounded-2xl border px-1.5 pt-2 pb-2 text-center transition-colors active:scale-[0.97] sm:min-h-[122px] sm:px-2 sm:pt-2.5 ${
                       isActive
                         ? "border-transparent bg-white/[0.09]"
                         : "border-white/15 bg-white/[0.03] hover:border-white/30 hover:bg-white/[0.06]"
@@ -453,16 +576,16 @@ export function HeroShowcase() {
                         }}
                         className="pointer-events-none absolute inset-0 rounded-2xl border-[1.5px]"
                         style={{
-                          borderColor: coffee.accentHex,
-                          boxShadow: `0 0 24px ${coffee.glowColor}`,
+                          borderColor: drink.accentHex,
+                          boxShadow: `0 0 22px ${drink.glowColor}`,
                         }}
                       />
                     )}
 
-                    <div className="relative z-10 flex h-12 w-full items-center justify-center sm:h-16 lg:h-20">
+                    <div className="relative z-10 flex h-12 w-full items-center justify-center sm:h-16">
                       <Image
-                        src={coffee.image}
-                        alt={coffee.name}
+                        src={drink.image}
+                        alt={drink.name}
                         width={760}
                         height={920}
                         priority
@@ -477,15 +600,13 @@ export function HeroShowcase() {
                     <div className="relative z-10 mt-1 w-full">
                       <span
                         className={`block truncate text-[11px] font-semibold tracking-wide transition-colors ${
-                          isActive ? "text-[#FAF8F5]" : "text-white/65"
+                          isActive ? "text-[#FAF8F5]" : "text-white/70"
                         }`}
                       >
-                        {coffee.shortLabel}
+                        {drink.shortLabel}
                       </span>
                       <span className="block truncate text-[9px] text-white/48">
-                        {coffee.subtitle
-                          .replace("Es Kopi ", "")
-                          .replace("Kopi Susu ", "")}
+                        {drink.cardSubLabel}
                       </span>
                     </div>
                   </button>
@@ -493,7 +614,28 @@ export function HeroShowcase() {
               })}
             </div>
 
-            {/* Android / Mobile Primary CTA right below the 3 thumb cards */}
+            {/* Carousel Dots Indicator */}
+            <div className="mx-auto mt-2.5 flex w-full max-w-[380px] items-center justify-center gap-1.5 lg:mx-0 lg:justify-start">
+              {SIGNATURE_DRINKS.map((drink, idx) => {
+                const active = idx === activeIndex;
+                return (
+                  <button
+                    key={drink.id}
+                    type="button"
+                    aria-label={`Pilih ${drink.name}`}
+                    onClick={() => selectDrink(idx)}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      active ? "w-5" : "w-1.5 bg-white/25 hover:bg-white/45"
+                    }`}
+                    style={
+                      active ? { backgroundColor: drink.accentHex } : undefined
+                    }
+                  />
+                );
+              })}
+            </div>
+
+            {/* Android / Mobile Primary CTA right below the carousel */}
             <div className="mx-auto mt-4 flex w-full max-w-sm justify-center lg:hidden">
               <a
                 href="#menu"
@@ -504,7 +646,7 @@ export function HeroShowcase() {
             </div>
 
             {/* Social Icons (Desktop Bottom-Right Editorial Placement) */}
-            <div className="mt-6 hidden items-center justify-end gap-2.5 lg:mt-10 lg:flex">
+            <div className="mt-6 hidden items-center justify-end gap-2.5 lg:mt-8 lg:flex">
               <a
                 href={DIRUMA_SOCIALS.instagram}
                 target="_blank"
@@ -540,7 +682,6 @@ export function HeroShowcase() {
           </div>
         </div>
       </div>
-
     </section>
   );
 }

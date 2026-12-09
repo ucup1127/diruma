@@ -20,7 +20,9 @@ import {
 import {
   BASE_MEETING_HOURS,
   BASE_MEETING_PRICE,
+  BOOKING_DP_AMOUNT,
   CLOSING_HOUR,
+  DIRUMA_SOCIALS,
   EXTRA_HOUR_PRICE,
   OPERATING_HOURS,
   addDaysToJakartaDate,
@@ -347,6 +349,9 @@ export function MeetingRoomBooking() {
       setPhoneNumber("");
       setNotes("");
       await Promise.all([fetchSlots(selectedDate), fetchChallenge()]);
+
+      // Direct customer to Admin WhatsApp (0821-4340-233) for DP & schedule confirmation
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
     } catch (err) {
       console.error("Booking submit error:", err);
       setSubmitError("Terjadi kesalahan jaringan. Silakan coba lagi.");
@@ -379,13 +384,15 @@ export function MeetingRoomBooking() {
             <span className="italic text-[#1E6B43]">Meeting Room</span>
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-[#58675E] sm:text-[15px]">
-            Reservasi ruangan dilakukan <strong>tanpa pembayaran online</strong>.
-            Cukup pilih tanggal &amp; jam pemakaian, lalu penuhi minimal order
-            makanan/minuman yang dibayar langsung di tempat saat datang.
+            Reservasi ruangan memerlukan{" "}
+            <strong>DP {formatIDR(BOOKING_DP_AMOUNT)}</strong> untuk mengunci
+            jadwal dan dikonfirmasi langsung ke WhatsApp Admin (
+            <strong>{DIRUMA_SOCIALS.whatsappDisplay}</strong>). Minimal order
+            menu dipenuhi di tempat saat kedatangan.
           </p>
         </motion.div>
 
-        {/* Policy Highlights & Facilities (No online payment, minimum order on site) */}
+        {/* Policy Highlights & Facilities (DP 100k + minimum order) */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -395,18 +402,18 @@ export function MeetingRoomBooking() {
         >
           <div className="rounded-2xl border border-[#E3EAE5] bg-[#F6F8F6] p-4">
             <p className="text-[11px] font-semibold tracking-wider text-[#66766D] uppercase">
-              Biaya Booking Online
+              DP Booking Ruangan
             </p>
             <p className="mt-1.5 text-xl font-bold text-[#1E6B43]">
-              Gratis (Rp 0)
+              {formatIDR(BOOKING_DP_AMOUNT)}
             </p>
             <p className="mt-0.5 text-xs text-[#5C6D63]">
-              Tanpa DP atau pembayaran online di website
+              Dikonfirmasi via WhatsApp Admin ({DIRUMA_SOCIALS.whatsappDisplay})
             </p>
           </div>
           <div className="rounded-2xl border border-[#E3EAE5] bg-[#F6F8F6] p-4">
             <p className="text-[11px] font-semibold tracking-wider text-[#66766D] uppercase">
-              Minimal Order (Bayar di Tempat)
+              Minimal Order (Di Tempat)
             </p>
             <p className="mt-1.5 text-xl font-bold text-[#142D20]">
               {formatIDR(BASE_MEETING_PRICE)}{" "}
@@ -415,7 +422,7 @@ export function MeetingRoomBooking() {
               </span>
             </p>
             <p className="mt-0.5 text-xs text-[#5C6D63]">
-              Berupa pesanan menu yang dibayar di kasir saat datang
+              Pesanan menu saat pemakaian ruang di lokasi
             </p>
           </div>
           <div className="flex flex-col justify-center gap-2 rounded-2xl border border-[#E3EAE5] bg-[#F6F8F6] p-4">
@@ -625,7 +632,7 @@ export function MeetingRoomBooking() {
               </span>
             </div>
 
-            {/* Summary Box (No online payment!) */}
+            {/* Summary Box (DP 100k + Minimal Order) */}
             <div className="mt-4 rounded-2xl bg-[#142D20] p-4 text-white">
               <div className="flex items-center justify-between gap-2 text-xs text-white/70">
                 <span>Tanggal</span>
@@ -642,9 +649,9 @@ export function MeetingRoomBooking() {
                 </span>
               </div>
               <div className="mt-2 flex items-center justify-between gap-2 text-xs text-white/70">
-                <span>Pembayaran Online</span>
-                <span className="rounded-full bg-[#24593D] px-2.5 py-0.5 text-[11px] font-semibold text-[#B6ECCB]">
-                  Tidak Ada (Gratis Booking)
+                <span>DP Booking (Konfirmasi WA)</span>
+                <span className="rounded-full bg-[#24593D] px-2.5 py-0.5 text-[11px] font-bold text-[#B6ECCB]">
+                  {formatIDR(BOOKING_DP_AMOUNT)}
                 </span>
               </div>
               <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-3">
@@ -654,10 +661,10 @@ export function MeetingRoomBooking() {
                   </span>
                   <span className="text-[11px] text-white/60">
                     {durationHours > 0
-                      ? `Bayar di tempat (${durationHours} jam${
+                      ? `Di lokasi (${durationHours} jam${
                           extraHours > 0 ? `, +${extraHours} jam ekstra` : ""
                         })`
-                      : "Dibayar langsung di tempat saat datang"}
+                      : "Pesanan menu saat datang di tempat"}
                   </span>
                 </div>
                 <span className="text-xl font-bold text-[#9FE0B3]">
@@ -668,24 +675,26 @@ export function MeetingRoomBooking() {
               </div>
             </div>
 
-            {/* Peringatan Minimal Order */}
+            {/* Peringatan DP & Minimal Order */}
             <div className="mt-4 rounded-2xl border border-amber-300/70 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-950">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                 <div>
                   <p className="font-bold text-amber-950">
-                    Peringatan Ketentuan Minimal Order
+                    Peringatan DP &amp; Minimal Order
                   </p>
                   <p className="mt-0.5 text-amber-900">
-                    Booking ruang ini <strong>gratis tanpa pembayaran di muka</strong>.
-                    Saat datang di lokasi, pemesan wajib melakukan pembelian menu
-                    minimal{" "}
+                    Booking membutuhkan{" "}
+                    <strong>DP {formatIDR(BOOKING_DP_AMOUNT)}</strong> yang
+                    dikonfirmasi ke WhatsApp Admin (
+                    <strong>{DIRUMA_SOCIALS.whatsappDisplay}</strong>) serta
+                    minimal order menu{" "}
                     <strong>
                       {durationHours > 0
                         ? formatIDR(totalPrice)
                         : `${formatIDR(BASE_MEETING_PRICE)} (3 jam)`}
                     </strong>{" "}
-                    dan pembayarannya dilakukan langsung di kasir.
+                    yang diselesaikan di tempat.
                   </p>
                 </div>
               </div>
@@ -697,7 +706,7 @@ export function MeetingRoomBooking() {
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1E6B43]" />
                   <div className="text-xs text-[#16201A]">
                     <p className="text-sm font-bold text-[#142D20]">
-                      Booking Ruangan Berhasil ({confirmedBooking.bookingCode})
+                      Booking Tercatat ({confirmedBooking.bookingCode})
                     </p>
                     <p className="mt-1 text-[#46564C]">
                       Slot{" "}
@@ -705,10 +714,10 @@ export function MeetingRoomBooking() {
                         {formatHour(confirmedBooking.startHour)} –{" "}
                         {formatHour(confirmedBooking.endHour)} WIB
                       </strong>{" "}
-                      sudah tercatat. Tidak ada pembayaran online — cukup datang
-                      sesuai jadwal dan penuhi minimal order{" "}
-                      <strong>{formatIDR(confirmedBooking.totalPrice)}</strong>{" "}
-                      di tempat.
+                      sedang menunggu konfirmasi{" "}
+                      <strong>DP {formatIDR(BOOKING_DP_AMOUNT)}</strong>.
+                      Silakan lanjutkan konfirmasi ke WhatsApp Admin (
+                      <strong>{DIRUMA_SOCIALS.whatsappDisplay}</strong>).
                     </p>
                     <a
                       href={confirmedBooking.whatsappUrl}
@@ -717,7 +726,9 @@ export function MeetingRoomBooking() {
                       className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#25D366] px-4 text-xs font-bold text-white shadow-xs transition hover:brightness-95 active:scale-95"
                     >
                       <MessageCircle className="h-4 w-4" />
-                      <span>Konfirmasi Jadwal ke WhatsApp Admin</span>
+                      <span>
+                        Lanjut ke WhatsApp Admin ({DIRUMA_SOCIALS.whatsappDisplay})
+                      </span>
                     </a>
                   </div>
                 </div>
@@ -808,11 +819,11 @@ export function MeetingRoomBooking() {
                 disabled={submitting || durationHours < BASE_MEETING_HOURS}
                 className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#1E6B43] px-5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(30,107,67,0.22)] transition hover:bg-[#175535] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
               >
-                <CheckCircle2 className="h-5 w-5" />
+                <MessageCircle className="h-5 w-5" />
                 <span>
                   {submitting
                     ? "Menyimpan Reservasi..."
-                    : "Booking Ruangan Sekarang"}
+                    : "Booking Sekarang & Konfirmasi WA"}
                 </span>
               </button>
             </form>
