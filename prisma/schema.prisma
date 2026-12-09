@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Menu {
+  id          String      @id @default(cuid())
+  name        String
+  category    String
+  price       Int
+  description String
+  imageUrl    String
+  isAvailable Boolean     @default(true)
+  stock       Int         @default(50)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+
+  @@index([category])
+}
+
+model Inventory {
+  id           String   @id @default(cuid())
+  name         String
+  category     String
+  currentStock Float
+  unit         String
+  minStock     Float
+  lastRestock  DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  orderCode     String      @unique
+  customerName  String
+  tableNumber   String      @default("Takeaway")
+  paymentMethod String
+  totalAmount   Int
+  createdAt     DateTime    @default(now())
+  items         OrderItem[]
+
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id       String  @id @default(cuid())
+  orderId  String
+  order    Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuId   String?
+  menu     Menu?   @relation(fields: [menuId], references: [id], onDelete: SetNull)
+  menuName String
+  category String
+  quantity Int
+  price    Int
+  subtotal Int
+}
+
+model MeetingBooking {
+  id            String   @id @default(cuid())
+  bookingCode   String   @unique
+  customerName  String
+  phoneNumber   String
+  bookingDate   String
+  startHour     Int
+  endHour       Int
+  durationHours Int
+  totalPrice    Int
+  status        String   @default("PENDING")
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([bookingDate, status])
+}
